@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Catálogo de Perfumes Masculinos com IA</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ['Inter', 'sans-serif'],
+            },
+            colors: {
+              'primary-dark': '#1e293b',
+              'secondary-dark': '#334155',
+              'accent-gold': '#d4af37',
+              'text-light': '#f8fafc',
+              'text-gray': '#e2e8f0',
+            }
+          }
+        }
+      }
+    </script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0f172a;
+            color: #f8fafc;
+        }
+        .perfume-image {
+            width: 100%;
+            height: 250px;
+            object-fit: contain;
+            background-color: #2a3a50;
+            padding: 1rem;
+            cursor: pointer;
+        }
+        .modal {
+            transition: opacity 0.3s ease, visibility 0.3s ease;
+        }
+        .modal-content {
+            transition: transform 0.3s ease;
+        }
+        .highlight {
+            border: 4px solid #d4af37;
+            box-shadow: 0 0 20px rgba(212, 175, 55, 0.8);
+            animation: pulse 1.5s infinite;
+        }
+        @keyframes pulse {
+            0% { transform: scale(1.05); }
+            50% { transform: scale(1.06); }
+            100% { transform: scale(1.05); }
+        }
+        .overflow-hidden {
+            overflow: hidden;
+        }
+    </style>
+</head>
+<body class="p-4 sm:p-8">
+
+    <div id="app" class="max-w-7xl mx-auto">
+        <header class="text-center mb-12">
+            <h1 class="text-4xl sm:text-5xl font-bold text-accent-gold mb-2">Catálogo de Perfumes Masculinos</h1>
+            <p class="text-lg text-text-gray mb-6">Seu guia completo para escolher a fragrância perfeita.</p>
+            <p class="text-sm sm:text-base text-accent-gold mt-2 font-semibold">
+                Frascos de 2ml e 5ml (decants) disponíveis para todos os perfumes!
+            </p>
+            <button id="open-ai-modal-btn" class="bg-accent-gold text-primary-dark font-bold py-3 px-8 rounded-lg shadow-lg hover:bg-yellow-500 transition-colors duration-300 transform hover:scale-105 mt-4">
+                Encontre a Fragrância Ideal
+            </button>
+        </header>
+        
+        <div class="flex flex-col lg:grid lg:grid-cols-[6fr,1fr] lg:gap-8">
+            <aside id="filter-panel" class="filter-panel bg-primary-dark p-4 rounded-xl shadow-lg mb-8 lg:mb-0 order-1 lg:order-2">
+                <h2 class="text-2xl font-bold text-accent-gold mb-4">Filtros</h2>
+                
+                <div class="mb-6">
+                    <h3 class="text-xl font-semibold text-text-light mb-2">Marca</h3>
+                    <label class="flex items-center text-text-gray mb-2">
+                        <input type="checkbox" name="filter-brand" value="Baharara" class="mr-2 rounded text-accent-gold focus:ring-accent-gold bg-secondary-dark border-gray-600">
+                        Baharara
+                    </label>
+                    <label class="flex items-center text-text-gray mb-2">
+                        <input type="checkbox" name="filter-brand" value="Banana Republic" class="mr-2 rounded text-accent-gold focus:ring-accent-gold bg-secondary-dark border-gray-600">
+                        Banana Republic
+                    </label>
+                    <label class="flex items-center text-text-gray mb-2">
+                        <input type="checkbox" name="filter-brand" value="Bvlgari" class="mr-2 rounded text-accent-gold focus:ring-accent-gold bg-secondary-dark border-gray-600">
+                        Bvlgari
+                    </label>
+                    <label class="flex items-center text-text-gray mb-2">
+                        <input type="checkbox" name="filter-brand" value="Calvin Klein" class="mr-2 rounded text-accent-gold focus:ring-accent-gold bg-secondary-dark border-gray-600">
+                        Calvin Klein
+                    </label>
+                    <label class="flex items-center text-text-gray mb-2">
+                        <input type="checkbox" name="filter-brand" value="Carolina Herrera" class="mr-2 rounded text-accent-gold focus:ring-accent-gold bg-secondary-dark border-gray-600">
+                        Carolina Herrera
+                    </label>
+                    <label class="flex items-center text-text-gray mb-2">
+                        <input type="checkbox" name="filter-brand" value="Diesel" class="mr-2 rounded text-accent-gold focus:ring-accent-gold bg-secondary-dark border-gray-600">
+                        Diesel
+                    </label>
+                    <label class="flex items-center text-text-gray mb-2">
+                        <input type="checkbox" name="filter-brand" value="Dior" class="mr-2 rounded text-accent-gold focus:ring-ring-accent-gold bg-secondary-dark border-gray-600">
+                        Dior
+                    </label>
+                    <label class="flex items-center text-text-gray mb-2">
+                        <input type="checkbox" name="filter-brand" value="Issey Miyake" class="mr-2 rounded text-accent-gold focus:ring-accent-gold bg-secondary-dark border-gray-600">
+                        Issey Miyake
+                    </label>
+                    <label class="flex items-center text-text-gray mb-2">
+                        <input type="checkbox" name="filter-brand" value="Jean Paul Gaultier" class="mr-2 rounded text-accent-gold focus:ring-accent-gold bg-secondary-dark border-gray-600">
+                        Jean Paul Gaultier
+                    </label>
+                    <label class="flex items-center text-text-gray mb-2">
+                        <input type="checkbox" name="filter-brand" value="Lacoste" class="mr-2 rounded text-accent-gold focus:ring-accent-gold bg-secondary-dark border-gray-600">
+                        Lacoste
+                    </label>
+                    <label class="flex items-center text-text-gray mb-2">
+                        <input type="checkbox" name="filter-brand" value="Paco Rabanne" class="mr-2 rounded text-accent-gold focus:ring-accent-gold bg-secondary-dark border-gray-600">
+                        Paco Rabanne
+                    </label>
+                    <label class="flex items-center text-text-gray mb-2">
+                        <input type="checkbox" name="filter-brand" value="Valentino" class="mr-2 rounded text-accent-gold focus:ring-accent-gold bg-secondary-dark border-gray-600">
+                        Valentino
+                    </label>
+                    <label class="flex items-center text-text-gray mb-2">
+                        <input type="checkbox" name="filter-brand" value="Versace" class="mr-2 rounded text-accent-gold focus:ring-accent-gold bg-secondary-dark border-gray-600">
+                        Versace
+                    </label>
+                    <label class="flex items-center text-text-gray mb-2">
+                        <input type="checkbox" name="filter-brand" value="Yves Saint Laurent" class="mr-2 rounded text-accent-gold focus:ring-accent-gold bg-secondary-dark border-gray-600">
+                        Yves Saint Laurent
+                    </label>
+                </div>
+
+                <div class="mb-6">
+                    <h3 class="text-xl font-semibold text-text-light mb-2">Ocasião</h3>
+                    <label class="flex items-center text-text-gray mb-2">
+                        <input type="checkbox" name="filter-occasion" value="dia" class="mr-2 rounded text-accent-gold focus:ring-accent-gold bg-secondary-dark border-gray-600">
+                        Dia
+                    </label>
+                    <label class="flex items-center text-text-gray">
+                        <input type="checkbox" name="filter-occasion" value="noite" class="mr-2 rounded text-accent-gold focus:ring-accent-gold bg-secondary-dark border-gray-600">
+                        Noite
+                    </label>
+                </div>
+
+                <div class="mb-6">
+                    <h3 class="text-xl font-semibold text-text-light mb-2">Clima</h3>
+                    <label class="flex items-center text-text-gray mb-2">
+                        <input type="checkbox" name="filter-climate" value="calor" class="mr-2 rounded text-accent-gold focus:ring-accent-gold bg-secondary-dark border-gray-600">
+                        Calor
+                    </label>
+                    <label class="flex items-center text-text-gray">
+                        <input type="checkbox" name="filter-climate" value="frio" class="mr-2 rounded text-accent-gold focus:ring-accent-gold bg-secondary-dark border-gray-600">
+                        Frio
+                    </label>
+                </div>
+
+                <div class="mb-6">
+                    <h3 class="text-xl font-semibold text-text-light mb-2">Família Olfativa</h3>
+                    <label class="flex items-center text-text-gray mb-2">
+                        <input type="checkbox" name="filter-family" value="doce" class="mr-2 rounded text-accent-gold focus:ring-accent-gold bg-secondary-dark border-gray-600">
+                        Doce
+                    </label>
+                    <label class="flex items-center text-text-gray mb-2">
+                        <input type="checkbox" name="filter-family" value="amadeirado" class="mr-2 rounded text-accent-gold focus:ring-accent-gold bg-secondary-dark border-gray-600">
+                        Amadeirado
+                    </label>
+                    <label class="flex items-center text-text-gray mb-2">
+                        <input type="checkbox" name="filter-family" value="citrico" class="mr-2 rounded text-accent-gold focus:ring-accent-gold bg-secondary-dark border-gray-600">
+                        Cítrico
+                    </label>
+                    <label class="flex items-center text-text-gray">
+                        <input type="checkbox" name="filter-family" value="frutado" class="mr-2 rounded text-accent-gold focus:ring-accent-gold bg-secondary-dark border-gray-600">
+                        Frutado
+                    </label>
+                </div>
+
+                <button id="clear-filters-btn" class="w-full bg-slate-600 text-white font-bold py-2 px-4 rounded-lg shadow-lg hover:bg-slate-700 transition-colors duration-300">
+                    Limpar Filtros
+                </button>
+            </aside>
+            
+            <div id="perfume-list" class="grid grid-cols-1 sm:grid-cols-2 gap-8 order-2 lg:order-1">
+                <!-- Os cards de perfume serão injetados aqui pelo JavaScript -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal para a busca por IA -->
+    <div id="ai-modal" class="modal fixed inset-0 bg-black bg-opacity-75 flex items-center justify-center p-4 opacity-0 invisible z-50">
+        <div class="modal-content bg-primary-dark rounded-2xl shadow-2xl w-full max-w-2xl transform scale-95">
+            <div class="p-6 sm:p-8">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-2xl sm:text-3xl font-bold text-accent-gold">Descreva o que você procura</h2>
+                    <button id="close-ai-modal-btn" class="text-text-gray hover:text-white text-3xl">&times;</button>
+                </div>
+                <p class="text-text-gray mb-4">Diga-me para qual ocasião, personalidade ou sensação você quer um perfume. Por exemplo: "um perfume para um casamento na praia" ou "algo marcante para a balada".</p>
+                
+                <textarea id="prompt-input" class="w-full h-28 bg-secondary-dark border border-slate-600 rounded-lg p-3 text-text-light focus:ring-2 focus:ring-accent-gold focus:outline-none transition" placeholder="Escreva aqui..."></textarea>
+                
+                <button id="get-recommendation-btn" class="w-full mt-4 bg-accent-gold text-primary-dark font-bold py-3 px-6 rounded-lg shadow-lg hover:bg-yellow-500 transition-colors duration-300 flex items-center justify-center">
+                    <span id="btn-text">Buscar Recomendação</span>
+                    <svg id="btn-loader" class="animate-spin h-5 w-5 ml-3 hidden" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                    </svg>
+                </button>
+            </div>
+            <div id="recommendation-result" class="p-6 sm:p-8 border-t border-slate-700">
+                <!-- As recomendações da IA serão injetadas aqui -->
+            </div>
+        </div>
+    </div>
+    
+    <!-- Novo Modal para detalhes do perfume -->
+    <div id="details-modal" class="modal fixed inset-0 bg-black bg-opacity-75 flex items-center justify-center p-4 opacity-0 invisible z-50">
+        <div class="modal-content bg-primary-dark rounded-2xl shadow-2xl w-full max-w-2xl transform scale-95">
+            <div class="p-6 sm:p-8">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 id="details-modal-name" class="text-2xl sm:text-3xl font-bold text-accent-gold"></h2>
+                    <button id="close-details-modal-btn" class="text-text-gray hover:text-white text-3xl">&times;</button>
+                </div>
+                
+                <!-- Imagem amplificada do perfume -->
+                <div class="flex justify-center mb-6">
+                    <img id="details-modal-image" src="" alt="Frasco de perfume" class="w-full max-h-72 object-contain bg-secondary-dark rounded-xl p-4">
+                </div>
+
+                <p id="details-modal-brand" class="text-lg text-text-gray mb-4"></p>
+                <div class="p-3 bg-secondary-dark rounded-lg mb-4">
+                    <h3 class="text-lg font-semibold text-text-light mb-1">Uso:</h3>
+                    <p id="details-modal-timeofday" class="text-sm text-text-gray"></p>
+                </div>
+                <div class="p-3 bg-secondary-dark rounded-lg mb-4">
+                    <h3 class="text-lg font-semibold text-text-light mb-1">Ocasião Sugerida:</h3>
+                    <p id="details-modal-occasion" class="text-sm text-text-gray"></p>
+                </div>
+                <div class="p-3 bg-secondary-dark rounded-lg mb-6">
+                    <h3 class="text-lg font-semibold text-text-light mb-1">Perfil da Fragrância (Notas):</h3>
+                    <p id="details-modal-profile" class="text-sm text-text-gray"></p>
+                </div>
+                
+                <!-- Botão de WhatsApp -->
+                <a id="whatsapp-button" href="#" target="_blank" class="w-full bg-green-500 text-white font-bold py-3 px-6 rounded-lg shadow-lg hover:bg-green-600 transition-colors duration-300 flex items-center justify-center space-x-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512" class="h-5 w-5 fill-current">
+                        <path d="M380.9 97.1C339.6 55.8 283.3 32 224 32S108.4 55.8 67.1 97.1c-42.3 42.3-65.4 98.7-65.4 159.2c0 42.1 11 82.2 31.5 116.9L0 448l118.9-31.5c34.7 20.5 74.8 31.5 116.9 31.5s82.2-11 116.9-31.5L448 448l-31.5-118.9c20.5-34.7 31.5-74.8 31.5-116.9c0-60.5-23.1-116.9-65.4-159.2zM157.9 408.8l-1.3-4.4c-4.4-14.8-5.5-31.1-1.2-46.6c4.6-16.5 15.6-30.8 29.5-40.4c13.9-9.6 30.6-14.7 47.9-14.7c17.3 0 34 5.1 47.9 14.7c13.9 9.6 24.9 23.9 29.5 40.4c4.3 15.5 3.2 31.8-1.2 46.6l-1.3 4.4l-1.5 5.5l-4.5 1.2c-14.8 4.4-31.1 5.5-46.6 1.2c-16.5-4.6-30.8-15.6-40.4-29.5c-9.6-13.9-14.7-30.6-14.7-47.9c0-17.3 5.1-34 14.7-47.9c9.6-13.9 23.9-24.9 40.4-29.5c15.5-4.3 31.8-3.2 46.6 1.2l4.4 1.3l5.5 1.5l1.2 4.5c4.4 14.8 5.5 31.1 1.2 46.6c-4.6 16.5-15.6 30.8-29.5 40.4c-13.9 9.6-30.6 14.7-47.9 14.7c-17.3 0-34-5.1-47.9-14.7c-13.9-9.6-24.9-23.9-29.5-40.4c-4.3-15.5-3.2-31.8 1.2-46.6l1.3-4.4l-4.5-1.2c-14.8-4.4-31.1-5.5-46.6-1.2c-16.5 4.6-30.8 15.6-40.4 29.5c-9.6 13.9-14.7 30.6-14.7 47.9c0 17.3 5.1 34 14.7 47.9c9.6 13.9 23.9 24.9 40.4 29.5c15.5 4.3 31.8 3.2 46.6-1.2L157.9 408.8zM224 224c-22.1 0-40 17.9-40 40s17.9 40 40 40s40-17.9 40-40s-17.9-40-40-40zm-80 144c0 4.4 3.6 8 8 8h144c4.4 0 8-3.6 8-8v-8c0-4.4-3.6-8-8-8h-144c-4.4 0-8 3.6-8 8v8zm0-32c0 4.4 3.6 8 8 8h144c4.4 0 8-3.6 8-8v-8c0-4.4-3.6-8-8-8h-144c-4.4 0-8 3.6-8 8v8zm0-32c0 4.4 3.6 8 8 8h144c4.4 0 8-3.6 8-8v-8c0-4.4-3.6-8-8-8h-144c-4.4 0-8 3.6-8 8v8zM224 192c-48.6 0-88 39.4-88 88s39.4 88 88 88s88-39.4 88-88s-39.4-88-88-88z"/>
+                    </svg>
+                    <span>Gostei! Me chame no WhatsApp</span>
+                </a>
+            </div>
+        </div>
+    </div>
+
+
+    <script>
+        // Dados do catálogo de perfumes
+        const perfumes = [
+            { name: "Neroli Woods", brand: "Banana Republic", profile: "Um perfume Cítrico Floral que se destaca pelo Neroli, a flor da laranjeira. Ele é fresco, com um toque cremoso e uma elegância sutil. Sua fragrância remete a um dia de sol e brisa leve, ideal para quem busca uma essência refinada e discreta.", occasion: "Dias quentes, eventos diurnos e em ambientes de trabalho.", timeOfDay: "Dia", climate: "calor", family: ["citrico", "floral"] , imageUrl: "https://m.media-amazon.com/images/I/41pPbVjgbrL._UF1000,1000_QL80_.jpg" },
+            { name: "Aqva Pour Homme", brand: "Bvlgari", profile: "Esta fragrância é um Aquático Aromático, com notas de tangerina e algas marinhas que recriam a sensação do oceano. É como um mergulho no mar, com um toque salgado e revitalizante, perfeito para o verão e momentos de puro relaxamento.", occasion: "Verão, praia e momentos de lazer.", timeOfDay: "Dia", climate: "calor", family: ["aquatico", "aromatico"], imageUrl: "https://images.tcdn.com.br/img/img_prod/1123629/perfume_bvlgari_aqva_pour_home_edt_69_1_957af446c3352c452bd01b4e36fa5a96.jpg" },
+            { name: "Man Glacial Essence", brand: "Bvlgari", concentration: "Eau de Parfum", profile: "Um Amadeirado e Especiado que combina o frescor do gengibre com a leveza das bagas de zimbro. Ele transmite uma sensação de frescor gelado e modernidade, como um ar puro das montanhas. É uma fragrância que inspira confiança e dinamismo.", occasion: "Dias quentes, uso diário e trabalho.", timeOfDay: "Dia", climate: "calor", family: ["amadeirado", "especiado"], imageUrl: "https://m.media-amazon.com/images/I/71Y0jqgL-KL.jpg" },
+            { name: "King", brand: "Baharara", concentration: "Eau de Toilette", profile: "Esta fragrância é uma mistura vibrante de notas cítricas, com laranja, bergamota e limão, que evoluem para um coração de tuttifrutti. As notas de fundo são quentes e envolventes, com âmbar, almíscar branco e baunilha, criando um perfume adocicado e marcante.", occasion: "Noites de outono e inverno, encontros e ocasiões especiais.", timeOfDay: "Noite", climate: "frio", family: ["citrico", "frutado", "ambarado", "doce"], imageUrl: "https://m.media-amazon.com/images/I/414Xcj1JtNL._UF350,350_QL80_.jpg" },
+            { name: "Eternity Aqua", brand: "Calvin Klein", profile: "Um Aquático Aromático com notas de pepino, cítricos e sândalo. Ele evoca uma sensação de limpeza e frescor inconfundível, sendo um perfume leve e ideal para o dia a dia, especialmente em ambientes fechados.", occasion: "Uso diário, ideal para ambientes fechados e atividades casuais.", timeOfDay: "Dia", climate: "calor", family: ["aquatico", "aromatico", "citrico"], imageUrl: "https://m.media-amazon.com/images/I/61BEUcyDRlL.jpg" },
+            { name: "212 Men NYC", brand: "Carolina Herrera", concentration: "Eau de Toilette", profile: "Este Amadeirado Floral Almiscarado é uma fragrância fresca e masculina, com um toque urbano e vibrante. Ideal para quem vive na cidade e busca um perfume versátil que combine com o ritmo agitado do dia a dia e com eventos sociais.", occasion: "Trabalho, reuniões e eventos sociais.", timeOfDay: "Versátil", climate: "calor", family: ["amadeirado", "floral", "almiscarado"], imageUrl: "https://m.media-amazon.com/images/I/51Mu1j4-9cL.jpg" },
+            { name: "Fuel For Life Men", brand: "Diesel", concentration: "Eau de Toilette", profile: "Um Amadeirado Aromático com notas frutadas e especiadas, como anis estrelado, framboesa e vetiver. É uma fragrância energizante e casual, perfeita para o outono e a primavera, trazendo um toque de ousadia e vitalidade.", occasion: "Trabalho, faculdade e saídas casuais na primavera e no outono.", timeOfDay: "Versátil", climate: "frio", family: ["amadeirado", "aromatico", "frutado"], imageUrl: "https://m.media-amazon.com/images/I/7115slrsgJL._AC_SX679_.jpg" },
+            { name: "Sauvage Eau de Parfum", brand: "Dior", concentration: "Eau de Parfum", profile: "Uma versão mais intensa e sensual do clássico. Com bergamota, especiarias e baunilha, este Amadeirado Ambarado é sofisticado e duradouro. É uma escolha poderosa e elegante para jantares, festas e encontros noturnos.", occasion: "Jantares, festas e encontros noturnos.", timeOfDay: "Noite", climate: "frio", family: ["amadeirado", "ambarado"], imageUrl: "https://acdn-us.mitiendanube.com/stores/001/216/674/products/sauvage-edt1-499908d5142b962e3716210286138836-640-0.webp    " },
+            { name: "Sauvage Parfum", brand: "Dior", profile: "A versão mais rica e profunda da linha Sauvage, este Amadeirado Especiado tem notas de sândalo, fava tonka e incenso. É um perfume opulento e extremamente elegante, ideal para ocasiões formais e jantares importantes, onde a sofisticação é a prioridade.", occasion: "Ocasiões formais e jantares importantes.", timeOfDay: "Noite", climate: "frio", family: ["amadeirado", "especiado"], imageUrl: "https://lojadior.vtexassets.com/arquivos/ids/196441/3348901608060_00-thumbnew-sauvage-parfum.jpg?v=638596910598700000" },
+            { name: "L'Eau D'Issey Pour Homme", brand: "Issey Miyake", profile: "Uma fragrância Aquática e Cítrica com notas proeminentes de Yuzu (um cítrico japonês) e bergamota. É um perfume limpo, leve e extremamente elegante, que evoca a sensação de frescor da água. Perfeito para os dias de calor intenso.", occasion: "Dias de calor intenso, trabalho e compromissos diurnos.", timeOfDay: "Dia", climate: "calor", family: ["aquatico", "citrico"], imageUrl: "https://www.sephora.com.br/dw/image/v2/BFJC_PRD/on/demandware.static/-/Sites-masterCatalog_Sephora/pt_BR/dw5a815b1b/images/hi-res-BR/3423470311365.2.jpg?sw=556&sh=680&sm=fit" },
+            { name: "Le Beau Paradise Garden", brand: "Jean Paul Gaultier", profile: "Este Amadeirado Tropical é uma verdadeira escapada para o paraíso. Com notas de figo verde, coco e sândalo, ele evoca um clima de frescor e alegria. Uma fragrância ousada e divertida, perfeita para as noites de verão e festas descontraídas.", occasion: "Noites de verão, festas e momentos de lazer.", timeOfDay: "Noite", climate: "calor", family: ["amadeirado", "tropical", "frutado"], imageUrl: "https://m.media-amazon.com/images/I/81Tqtf3uCcL._UF1000,1000_QL80_.jpg" },
+            { name: "Le Male Elixir", brand: "Jean Paul Gaultier", profile: "Um Amadeirado Aromático Gourmand, com uma combinação irresistível de lavanda, mel, tabaco e fava tonka. Esta fragrância é quente, intensa e ideal para seduzir. É um perfume marcante, feito para noites de inverno e encontros românticos.", occasion: "Noites de inverno e outono, encontros românticos.", timeOfDay: "Noite", climate: "frio", family: ["amadeirado", "aromatico", "doce"], imageUrl: "https://epocacosmeticos.vteximg.com.br/arquivos/ids/559297-800-800/le-male-elixir-jean-paul-gaultier-perfume-masculino-parfum--10-.jpg?v=638741964334800000" },
+            { name: "L.12.12 Noir", brand: "Lacoste", concentration: "Eau de Toilette", profile: "Um Amadeirado Aromático com uma mistura única de melancia, lavanda e chocolate amargo. Essa combinação cria uma fragrância intrigante e sensual, perfeita para noites quentes de verão, encontros e eventos informais.", occasion: "Noites quentes de verão, encontros e eventos informais.", timeOfDay: "Noite", climate: "calor", family: ["amadeirado", "aromatico", "frutado", "doce"], imageUrl: "https://www.sephora.com.br/dw/image/v2/BFJC_PRD/on/demandware.static/-/Sites-masterCatalog_Sephora/pt_BR/dwb3b1846e/images/hi-res-BR/3386460149174.2_1000px.jpg?sw=556&sh=680&sm=fit" },
+            { name: "Invictus", brand: "Paco Rabanne", concentration: "Eau de Toilette", profile: "Um Amadeirado Aquático que transmite poder e masculinidade. Com notas de toranja, notas marinhas e madeira de guaiaco, é uma fragrância dinâmica e vibrante, perfeita para saídas casuais, festas e academia. Pode ser usado tanto de dia quanto à noite, mostrando sua versatilidade.", occasion: "Saídas casuais, festas e academia. Pode ser usado tanto de dia quanto à noite.", timeOfDay: "Versátil", climate: "calor", family: ["amadeirado", "aquatico"], imageUrl: "https://m.media-amazon.com/images/I/612DDVEHLmL._UF1000,1000_QL80_.jpg" },
+            { name: "Phantom Elixir", brand: "Paco Rabanne", profile: "Este Amadeirado Ambarado Gourmand é uma fragrância moderna e envolvente, com notas de lavanda, fava tonka e baunilha. Um perfume que chama a atenção por sua intensidade e doçura, ideal para noites frias, baladas e festas, onde a ousadia é bem-vinda.", occasion: "Noites frias, baladas e festas.", timeOfDay: "Noite", climate: "frio", family: ["amadeirado", "ambarado", "doce"], imageUrl: "https://epocacosmeticos.vteximg.com.br/arquivos/ids/830594/perfume-phantom-elixir-paco-rabanne-masculino-parfum-intense--3-.jpg.jpg?v=638805218353570000" },
+            { name: "Uomo", brand: "Valentino", profile: "Uma fragrância Amadeirada Aromática que combina bergamota com grãos de café e chocolate. O resultado é um perfume com um toque gourmand sofisticado, perfeito para encontros e ocasiões especiais, onde a elegância e a doçura se encontram.", occasion: "Encontros e ocasiões especiais.", timeOfDay: "Noite", climate: "frio", family: ["amadeirado", "aromatico", "doce"], imageUrl: "https://m.media-amazon.com/images/I/71w9oj9Wp-L._UF1000,1000_QL80_.jpg" },
+            { name: "Man Eau Fraîche", brand: "Versace", profile: "Este Aquático e Cítrico evoca uma sensação de brisa do mar. Com notas de limão, carambola e notas marinhas, é um perfume leve, fresco e perfeito para o verão, praia, piscina e ocasiões informais.", occasion: "Verão, praia, piscina e ocasiões informais.", timeOfDay: "Dia", climate: "calor", family: ["aquatico", "citrico", "frutado"], imageUrl: "https://m.media-amazon.com/images/I/61Albf11hUL._UF1000,1000_QL80_.jpg" },
+            { name: "MYSLF", brand: "Yves Saint Laurent", concentration: "Eau de Parfum", profile: "Um Amadeirado Floral elegante e moderno, com notas de bergamota, flor de laranjeira e madeiras. Uma fragrância sensual e versátil que se adapta a diversas situações, sendo ideal tanto para o trabalho quanto para eventos sociais, do dia à noite.", occasion: "Versátil para o dia e a noite. Ideal para o trabalho e eventos sociais.", timeOfDay: "Versátil", climate: "versatil", family: ["amadeirado", "floral", "citrico"], imageUrl: "https://epocacosmeticos.vteximg.com.br/arquivos/ids/814403-800-800/3614273852821.02.jpg?v=638786126804200000" }
+        ];
+
+        // Ordena o array de perfumes por marca e depois por nome do perfume
+        perfumes.sort((a, b) => {
+            if (a.brand < b.brand) return -1;
+            if (a.brand > b.brand) return 1;
+
+            if (a.name < b.name) return -1;
+            if (a.name > b.name) return 1;
+
+            return 0;
+        });
+
+        // Variável global para armazenar a lista de perfumes atualmente exibida
+        let currentDisplayedPerfumes = [];
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const perfumeList = document.getElementById('perfume-list');
+            const clearFiltersBtn = document.getElementById('clear-filters-btn');
+
+            const filterState = {
+                occasion: [],
+                climate: [],
+                family: [],
+                brand: []
+            };
+
+            const filterCheckboxes = document.querySelectorAll('input[type="checkbox"]');
+            filterCheckboxes.forEach(checkbox => {
+                checkbox.addEventListener('change', () => {
+                    updateFilterState();
+                    filterPerfumes();
+                });
+            });
+
+            clearFiltersBtn.addEventListener('click', () => {
+                filterCheckboxes.forEach(checkbox => {
+                    checkbox.checked = false;
+                });
+                updateFilterState();
+                filterPerfumes();
+            });
+
+            function updateFilterState() {
+                filterState.occasion = Array.from(document.querySelectorAll('input[name="filter-occasion"]:checked')).map(cb => cb.value);
+                filterState.climate = Array.from(document.querySelectorAll('input[name="filter-climate"]:checked')).map(cb => cb.value);
+                filterState.family = Array.from(document.querySelectorAll('input[name="filter-family"]:checked')).map(cb => cb.value);
+                filterState.brand = Array.from(document.querySelectorAll('input[name="filter-brand"]:checked')).map(cb => cb.value);
+            }
+
+            function filterPerfumes() {
+                const filteredPerfumes = perfumes.filter(perfume => {
+                    const occasionMatch = filterState.occasion.length === 0 || filterState.occasion.some(o => {
+                        return perfume.timeOfDay.toLowerCase() === o || (perfume.timeOfDay === 'Versátil' && (o === 'dia' || o === 'noite'));
+                    });
+                    
+                    const climateMatch = filterState.climate.length === 0 || filterState.climate.some(c => {
+                        return perfume.climate.toLowerCase() === c || (perfume.climate === 'versatil' && (c === 'calor' || c === 'frio'));
+                    });
+
+                    const familyMatch = filterState.family.length === 0 || filterState.family.some(f => {
+                        return perfume.family.includes(f);
+                    });
+                    
+                    const brandMatch = filterState.brand.length === 0 || filterState.brand.includes(perfume.brand);
+
+                    return occasionMatch && climateMatch && familyMatch && brandMatch;
+                });
+
+                displayCatalog(filteredPerfumes);
+            }
+
+            function displayCatalog(perfumesToDisplay = perfumes) {
+                perfumeList.innerHTML = '';
+                currentDisplayedPerfumes = perfumesToDisplay;
+
+                if (perfumesToDisplay.length === 0) {
+                    perfumeList.innerHTML = `<div class="col-span-full text-center text-lg text-text-gray">Nenhum perfume encontrado com os filtros selecionados.</div>`;
+                    return;
+                }
+
+                perfumesToDisplay.forEach(perfume => {
+                    const placeholderUrl = `https://placehold.co/400x400/1e293b/d4af37?text=${encodeURIComponent(perfume.name.substring(0, 20))}`;
+                    const card = document.createElement('div');
+                    card.className = 'bg-primary-dark rounded-xl shadow-lg overflow-hidden transform hover:scale-105 transition-transform duration-300 cursor-pointer';
+                    card.setAttribute('data-perfume-name', perfume.name);
+                    card.innerHTML = `
+                        <img src="${perfume.imageUrl}" alt="Frasco de perfume ${perfume.name}" class="perfume-image" data-perfume-name="${perfume.name}" onerror="this.onerror=null; this.src='${placeholderUrl}';">
+                        <div class="p-6">
+                            <h2 class="text-xl font-bold text-accent-gold mb-1">${perfume.name}</h2>
+                            <p class="text-sm text-text-gray mb-2">${perfume.brand}</p>
+                        </div>
+                    `;
+                    perfumeList.appendChild(card);
+                });
+            }
+
+            displayCatalog();
+
+            // Event listener para abrir o modal de detalhes quando o card ou a imagem são clicados
+            perfumeList.addEventListener('click', (e) => {
+                const clickedCard = e.target.closest('[data-perfume-name]');
+                if (clickedCard) {
+                    const perfumeName = clickedCard.dataset.perfumeName; 
+                    const perfume = perfumes.find(p => p.name === perfumeName);
+                    if (perfume) {
+                        openDetailsModal(perfume);
+                    }
+                }
+            });
+
+            // Lógica do modal de detalhes
+            const detailsModal = document.getElementById('details-modal');
+            const closeDetailsModalBtn = document.getElementById('close-details-modal-btn');
+            const detailsModalImage = document.getElementById('details-modal-image');
+            const detailsModalName = document.getElementById('details-modal-name');
+            const detailsModalBrand = document.getElementById('details-modal-brand');
+            const detailsModalTimeofday = document.getElementById('details-modal-timeofday');
+            const detailsModalOccasion = document.getElementById('details-modal-occasion');
+            const detailsModalProfile = document.getElementById('details-modal-profile');
+            const whatsappButton = document.getElementById('whatsapp-button'); // Botão do WhatsApp
+            
+            function openDetailsModal(perfume) {
+                const placeholderUrl = `https://placehold.co/400x400/1e293b/d4af37?text=${encodeURIComponent(perfume.name.substring(0, 20))}`;
+                detailsModalImage.src = perfume.imageUrl;
+                detailsModalImage.alt = `Frasco de perfume ${perfume.name}`;
+                detailsModalImage.onerror = () => {
+                    detailsModalImage.src = placeholderUrl;
+                };
+
+                detailsModalName.textContent = perfume.name;
+                detailsModalBrand.textContent = perfume.brand;
+                detailsModalTimeofday.textContent = perfume.timeOfDay;
+                detailsModalOccasion.textContent = perfume.occasion;
+                detailsModalProfile.textContent = perfume.profile;
+
+                // Preenche o link do WhatsApp com o nome do perfume
+                // O número de telefone foi corrigido aqui!
+                const phoneNumber = "+5511941357913";
+                const message = `Olá! Gostaria de saber mais sobre o perfume ${perfume.name}.`;
+                whatsappButton.href = `https://wa.me/${phoneNumber}?text=${encodeURIComponent(message)}`;
+
+                detailsModal.classList.remove('opacity-0', 'invisible');
+                detailsModal.classList.add('opacity-100', 'visible');
+                document.body.classList.add('overflow-hidden');
+            }
+
+            function closeDetailsModal() {
+                detailsModal.classList.remove('opacity-100', 'visible');
+                detailsModal.classList.add('opacity-0', 'invisible');
+                document.body.classList.remove('overflow-hidden');
+            }
+
+            closeDetailsModalBtn.addEventListener('click', closeDetailsModal);
+            detailsModal.addEventListener('click', (e) => {
+                if (e.target === detailsModal) {
+                    closeDetailsModal();
+                }
+            });
+
+
+            // Lógica do modal de IA
+            const aiModal = document.getElementById('ai-modal');
+            const openAiModalBtn = document.getElementById('open-ai-modal-btn');
+            const closeAiModalBtn = document.getElementById('close-ai-modal-btn');
+            const getRecommendationBtn = document.getElementById('get-recommendation-btn');
+            const promptInput = document.getElementById('prompt-input');
+            const recommendationResult = document.getElementById('recommendation-result');
+            const btnText = document.getElementById('btn-text');
+            const btnLoader = document.getElementById('btn-loader');
+            
+            function closeAiModal() {
+                aiModal.classList.remove('opacity-100', 'visible');
+                aiModal.classList.add('opacity-0', 'invisible');
+                document.body.classList.remove('overflow-hidden');
+            }
+
+            openAiModalBtn.addEventListener('click', () => {
+                aiModal.classList.remove('opacity-0', 'invisible');
+                aiModal.classList.add('opacity-100', 'visible');
+                document.body.classList.add('overflow-hidden');
+            });
+
+            closeAiModalBtn.addEventListener('click', closeAiModal);
+
+            aiModal.addEventListener('click', (e) => {
+                if (e.target === aiModal) {
+                    closeAiModal();
+                }
+            });
+
+            getRecommendationBtn.addEventListener('click', async () => {
+                const prompt = promptInput.value;
+                if (!prompt.trim()) {
+                    recommendationResult.innerHTML = `<div class="bg-red-900 bg-opacity-30 p-4 rounded-lg text-red-300">Por favor, descreva a fragrância que você procura.</div>`;
+                    return;
+                }
+
+                document.querySelectorAll('.highlight').forEach(card => card.classList.remove('highlight'));
+
+                btnText.textContent = 'Buscando...';
+                btnLoader.classList.remove('hidden');
+                getRecommendationBtn.disabled = true;
+                recommendationResult.innerHTML = '';
+
+                try {
+                    const availablePerfumesForAI = currentDisplayedPerfumes.map(p => p.name);
+
+                    const aiPrompt = `Você é um especialista em perfumes. Com base na lista de perfumes a seguir,
+                    faça uma recomendação para uma pessoa que procura o seguinte: "${prompt}".
+                    A recomendação deve ser baseada nos dados fornecidos e deve ser direta e concisa.
+                    A sua resposta deve ser um objeto JSON contendo um array de strings com os nomes dos perfumes recomendados.
+                    Se não encontrar uma recomendação, retorne um objeto JSON com um array vazio.
+                    
+                    Lista de perfumes disponíveis (JSON): ${JSON.stringify(availablePerfumesForAI, null, 2)}`;
+
+                    let chatHistory = [];
+                    chatHistory.push({ role: "user", parts: [{ text: aiPrompt }] });
+                    
+                    const payload = { 
+                        contents: chatHistory,
+                        generationConfig: {
+                            responseMimeType: "application/json",
+                            responseSchema: {
+                                type: "OBJECT",
+                                properties: {
+                                    "recommendedPerfumesNames": {
+                                        "type": "ARRAY",
+                                        "items": { "type": "STRING" }
+                                    }
+                                }
+                            }
+                        }
+                    };
+                    const apiKey = "";
+                    const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-05-20:generateContent?key=${apiKey}`;
+                    
+                    const maxRetries = 5;
+                    let retries = 0;
+                    let response;
+                    while (retries < maxRetries) {
+                        try {
+                            response = await fetch(apiUrl, {
+                                method: 'POST',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify(payload)
+                            });
+                            if (response.status !== 429) {
+                                break;
+                            }
+                            retries++;
+                            await new Promise(resolve => setTimeout(resolve, Math.pow(2, retries) * 1000));
+                        } catch (error) {
+                            retries++;
+                            await new Promise(resolve => setTimeout(resolve, Math.pow(2, retries) * 1000));
+                        }
+                    }
+
+                    if (!response.ok) {
+                        throw new Error(`Erro na API: ${response.status} ${response.statusText}`);
+                    }
+
+                    const result = await response.json();
+                    
+                    const json = result.candidates[0].content.parts[0].text;
+                    const parsedJson = JSON.parse(json);
+                    const recommendedPerfumesNames = parsedJson.recommendedPerfumesNames;
+
+                    if (recommendedPerfumesNames && recommendedPerfumesNames.length > 0) {
+                        closeAiModal();
+                        recommendationResult.innerHTML = '';
+                        
+                        let firstHighlightedCard = null;
+                        recommendedPerfumesNames.forEach(perfumeName => {
+                            const perfumeCard = document.querySelector(`[data-perfume-name="${perfumeName}"]`);
+                            if (perfumeCard) {
+                                perfumeCard.classList.add('highlight');
+                                if (!firstHighlightedCard) {
+                                    firstHighlightedCard = perfumeCard;
+                                }
+                            }
+                        });
+
+                        if (firstHighlightedCard) {
+                            firstHighlightedCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                        } else {
+                            recommendationResult.innerHTML = `<div class="bg-red-900 bg-opacity-30 p-4 rounded-lg text-red-300">A recomendação da IA não pôde ser encontrada no catálogo.</div>`;
+                        }
+                    } else {
+                        recommendationResult.innerHTML = `<div class="bg-red-900 bg-opacity-30 p-4 rounded-lg text-red-300">Não foi possível encontrar uma fragrância adequada no catálogo.</div>`;
+                    }
+                } catch (error) {
+                    console.error('Erro ao buscar recomendação:', error);
+                    recommendationResult.innerHTML = `<div class="bg-red-900 bg-opacity-30 p-4 rounded-lg text-red-300">Ocorreu um erro ao processar sua solicitação. Por favor, tente novamente mais tarde.</div>`;
+                } finally {
+                    btnText.textContent = 'Buscar Recomendação';
+                    btnLoader.classList.add('hidden');
+                    getRecommendationBtn.disabled = false;
+                }
+            });
+        });
+    </script>
+</body>
+</html>
